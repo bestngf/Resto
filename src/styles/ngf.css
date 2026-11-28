@@ -1,88 +1,136 @@
-/* Identité NGF (New Generation Form) : noir et or brillant, dégradé néon, une couleur par domaine (Resto = orange), motif africain.
-   Les couleurs suivent le téléphone (clair ou sombre). Une zone peut forcer le clair avec la classe « ngf-light » (sites des restaurants). */
+/* Identité NGF v2 (lumineuse, élégante, personnalisable) pour Resto.
+   Les couleurs viennent des réglages « Apparence » de l'utilisateur (voir public/ngf-theme.js).
+   Une zone peut forcer le clair avec la classe « ngf-light » (sites des restaurants). */
+/* NGF · Identité v2 — lumineuse, élégante, personnalisable.
+   Tout est piloté par des variables : l'utilisateur règle, l'appli suit.
+   Variables de réglage (posées par ngf-theme.js) : --ngf-accent, --ngf-on-accent, --ngf-r, --ngf-text, --ngf-motif */
+:root {
+  --ngf-accent: #6D28D9;          /* couleur du domaine, remplacée par le réglage de l'utilisateur */
+  --ngf-on-accent: #FFFFFF;
+  --ngf-r: 18px; --ngf-text: 1; --ngf-motif: .10;
+
+  --bg: #171A26; --surface: #20243A; --surface-2: #2A2F4A;
+  --text: #F4F1EA; --muted: #A9ADC2; --line: rgba(240, 199, 94, .30);
+  --gold: linear-gradient(135deg, #B8862B 0%, #F3D27A 48%, #C9962F 100%);
+  --gold-text: #F0C75E; --ok: #4ADE80; --warn: #FBBF24; --danger: #FB7185;
+  --accent: var(--ngf-accent);
+  --accent-soft: color-mix(in srgb, var(--accent) 11%, var(--bg));
+  --accent-line: color-mix(in srgb, var(--accent) 35%, transparent);
+  --shadow: 0 1px 2px rgba(60, 40, 10, .06), 0 8px 24px rgba(60, 40, 10, .07);
+  --radius: var(--ngf-r); --radius-sm: calc(var(--ngf-r) * .62);
+  --font-title: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: dark;
+}
+/* Sombre doux : gris-bleu nuit lumineux (pas noir), couleurs vives */
+:root[data-ngf-mode="sombre"] { color-scheme: light; --bg: #FBF8F2; --surface: #FFFFFF; --surface-2: #F4EFE5;
+  --text: #1B1712; --muted: #6F675A; --line: rgba(150, 115, 40, .26); --gold-text: #8A5E10;
+  --ok: #15803D; --warn: #B45309; --danger: #B91C1C;
+  --accent: color-mix(in srgb, var(--ngf-accent) 76%, white);
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, var(--bg));
+  --shadow: 0 1px 2px rgba(0,0,0,.25), 0 10px 28px rgba(0,0,0,.28); }
+@media (prefers-color-scheme: dark) {
+  :root[data-ngf-mode="auto"] { color-scheme: dark; --bg: #171A26; --surface: #20243A; --surface-2: #2A2F4A;
+    --text: #F4F1EA; --muted: #A9ADC2; --line: rgba(240, 199, 94, .30); --gold-text: #F0C75E;
+    --ok: #4ADE80; --warn: #FBBF24; --danger: #FB7185;
+    --accent: color-mix(in srgb, var(--ngf-accent) 76%, white);
+    --accent-soft: color-mix(in srgb, var(--accent) 16%, var(--bg));
+    --shadow: 0 1px 2px rgba(0,0,0,.25), 0 10px 28px rgba(0,0,0,.28); }
+}
+
+
 :root, .ngf-light {
-  --bg: 245 243 238; --c-white: 255 255 255; --on-brand: 255 255 255;
-  --c-s50: 248 246 241; --c-s100: 240 237 229; --c-s200: 225 221 209; --c-s300: 207 202 188; --c-s400: 168 162 158;
-  --c-s500: 107 105 98; --c-s600: 91 90 99; --c-s700: 67 66 74; --c-s800: 43 42 49; --c-s900: 20 20 26;
-  --g50: 251 243 220; --g100: 245 230 179; --g200: 236 212 140; --gtext: 138 101 8; --gtext2: 100 72 4;
-  --a50: 255 241 230; --a100: 255 226 204; --atext: 124 45 18;
-  --r50: 253 236 238; --r100: 250 212 217; --rtext: 140 18 36;
-  --ok-bg: 217 242 229; --ok-text: 11 90 61;
-  --ngf-gold: #E8C45A; --ngf-red: #EF2B3A; --ink: #08080B;
-  --foil: linear-gradient(135deg,#FFF1B8 0%,#E8C45A 28%,#B8860B 58%,#F6DE8D 82%,#C99A2E 100%);
-  --neon: linear-gradient(100deg,#1F5BFF 0%,#6D28D9 22%,#9333EA 48%,#EF2B3A 78%,#E0B54A 100%);
-  --d-resto: #FB7A3C;
-  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M0 32 16 16l16 16 16-16 16 16M0 64 16 48l16 16 16-16 16 16' fill='none' stroke='%23E0B54A' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='M32 4 40 12 32 20 24 12Z' fill='%23E0B54A'/%3E%3Cpath d='M32 8 36 12 32 16 28 12Z' fill='%2308080B'/%3E%3Ccircle cx='8' cy='8' r='2.6' fill='%23EF2B3A'/%3E%3Ccircle cx='56' cy='8' r='2.6' fill='%23EF2B3A'/%3E%3C/svg%3E");
-  --pattern-op: .30;
-  --font-display: "Nunito", "Trebuchet MS", system-ui, sans-serif;
+  --ngf-accent-rgb: 214 40 57;
+  --bg: 251 248 242; --c-white: 255 255 255; --on-brand: 255 255 255;
+  --c-s50: 250 247 240; --c-s100: 244 239 229; --c-s200: 232 224 207; --c-s300: 214 203 178; --c-s400: 168 160 146;
+  --c-s500: 111 103 90; --c-s600: 111 103 90; --c-s700: 78 70 58; --c-s800: 50 44 36; --c-s900: 27 23 18;
+  --g50: 250 242 222; --g100: 244 229 188; --g200: 232 210 150; --gtext: var(--ngf-accent-rgb); --gtext2: var(--ngf-accent-rgb);
+  --a50: 255 243 224; --a100: 255 228 190; --atext: 124 63 10;
+  --r50: 254 236 238; --r100: 252 214 219; --rtext: 153 27 27;
+  --ok-bg: 220 242 229; --ok-text: 21 110 61;
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  /* variables de l'espace client */
   --r-ink: rgb(var(--c-s900)); --r-muted: rgb(var(--c-s600)); --r-paper: rgb(var(--bg)); --r-card: rgb(var(--c-white));
-  --r-line: rgb(var(--c-s200)); --r-brand: rgb(var(--gtext)); --r-brand-ink: rgb(var(--on-brand)); --r-sun: #E8C45A;
+  --r-line: rgb(var(--c-s200)); --r-brand: rgb(var(--ngf-accent-rgb)); --r-brand-ink: var(--ngf-on-accent); --r-sun: #D9A93F;
   color-scheme: light;
 }
+/* Sombre doux (gris-bleu nuit) : suit le téléphone ou le choix de l'utilisateur */
+:root[data-ngf-mode="sombre"] {
+  --bg: 23 26 38; --c-white: 32 36 58; --on-brand: 255 255 255;
+  --c-s50: 38 43 66; --c-s100: 42 47 74; --c-s200: 70 66 62; --c-s300: 90 86 80; --c-s400: 150 154 178;
+  --c-s500: 169 173 194; --c-s600: 169 173 194; --c-s700: 206 208 222; --c-s800: 232 230 226; --c-s900: 244 241 234;
+  --g50: 44 40 36; --g100: 58 50 38; --g200: 96 80 48; --a50: 52 40 30; --a100: 66 48 32; --atext: 255 210 160;
+  --r50: 56 30 40; --r100: 72 36 48; --rtext: 255 182 194; --ok-bg: 24 56 44; --ok-text: 110 231 183; color-scheme: dark;
+}
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: 8 8 11; --c-white: 18 18 24; --on-brand: 8 8 11;
-    --c-s50: 22 22 29; --c-s100: 27 27 36; --c-s200: 47 42 28; --c-s300: 62 56 38; --c-s400: 110 109 120;
-    --c-s500: 154 153 164; --c-s600: 163 162 173; --c-s700: 201 200 208; --c-s800: 228 226 218; --c-s900: 245 243 238;
-    --g50: 42 36 16; --g100: 58 49 20; --g200: 90 74 28; --gtext: 232 196 90; --gtext2: 245 220 140;
-    --a50: 43 26 16; --a100: 58 36 20; --atext: 255 200 160;
-    --r50: 42 18 22; --r100: 58 26 32; --rtext: 255 180 189;
-    --ok-bg: 14 42 30; --ok-text: 110 231 183;
-    --pattern-op: .22; color-scheme: dark;
+  :root[data-ngf-mode="auto"] {
+    --bg: 23 26 38; --c-white: 32 36 58; --on-brand: 255 255 255;
+    --c-s50: 38 43 66; --c-s100: 42 47 74; --c-s200: 70 66 62; --c-s300: 90 86 80; --c-s400: 150 154 178;
+    --c-s500: 169 173 194; --c-s600: 169 173 194; --c-s700: 206 208 222; --c-s800: 232 230 226; --c-s900: 244 241 234;
+    --g50: 44 40 36; --g100: 58 50 38; --g200: 96 80 48; --a50: 52 40 30; --a100: 66 48 32; --atext: 255 210 160;
+    --r50: 56 30 40; --r100: 72 36 48; --rtext: 255 182 194; --ok-bg: 24 56 44; --ok-text: 110 231 183; color-scheme: dark;
   }
 }
-:root[data-theme="dark"] {
-  --bg: 8 8 11; --c-white: 18 18 24; --on-brand: 8 8 11;
-  --c-s50: 22 22 29; --c-s100: 27 27 36; --c-s200: 47 42 28; --c-s300: 62 56 38; --c-s400: 110 109 120;
-  --c-s500: 154 153 164; --c-s600: 163 162 173; --c-s700: 201 200 208; --c-s800: 228 226 218; --c-s900: 245 243 238;
-  --g50: 42 36 16; --g100: 58 49 20; --g200: 90 74 28; --gtext: 232 196 90; --gtext2: 245 220 140;
-  --a50: 43 26 16; --a100: 58 36 20; --atext: 255 200 160;
-  --r50: 42 18 22; --r100: 58 26 32; --rtext: 255 180 189;
-  --ok-bg: 14 42 30; --ok-text: 110 231 183;
-  --pattern-op: .22; color-scheme: dark;
-}
 
+html { font-size: calc(16px * var(--ngf-text)); }
 body { background: rgb(var(--bg)); color: rgb(var(--c-s900)); font-family: var(--font-body); }
-h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; }
-:focus-visible { outline: 3px solid #E8C45A; outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--font-title); text-wrap: balance; }
+:focus-visible { outline: 2px solid rgb(var(--ngf-accent-rgb)); outline-offset: 2px; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: var(--ngf-motif);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23B8862B' stroke-width='2'%3E%3Cpath d='M32 6 58 32 32 58 6 32Z'/%3E%3Cpath d='M32 18 46 32 32 46 18 32Z'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='3' fill='%23B8862B'/%3E%3C/svg%3E"); background-size: 64px 64px; }
 
-/* Les anciennes teintes vertes de Resto deviennent l'or NGF ; ambre = orange, rouge = rouge NGF. */
-.bg-emerald-50 { background-color: rgb(var(--g50)); } .bg-emerald-100 { background-color: rgb(var(--g100)); }
-.bg-emerald-300 { background-color: #E8C45A; }
-.border-emerald-200 { border-color: rgb(var(--g200)); }
-.border-emerald-600, .border-emerald-700, .border-emerald-800 { border-color: rgb(var(--gtext)); }
-.text-emerald-700, .text-emerald-800 { color: rgb(var(--gtext)); }
-.text-emerald-900, .text-emerald-950 { color: rgb(var(--gtext2)); }
+/* Anciennes teintes Tailwind → couleur principale choisie par l'utilisateur (vert = principal, ambre = chaud, rouge = alerte) */
+.bg-emerald-50 { background-color: color-mix(in srgb, rgb(var(--ngf-accent-rgb)) 10%, rgb(var(--c-white))); }
+.bg-emerald-100 { background-color: color-mix(in srgb, rgb(var(--ngf-accent-rgb)) 18%, rgb(var(--c-white))); }
+.bg-emerald-300 { background-color: color-mix(in srgb, rgb(var(--ngf-accent-rgb)) 45%, rgb(var(--c-white))); }
+.border-emerald-200 { border-color: color-mix(in srgb, rgb(var(--ngf-accent-rgb)) 30%, transparent); }
+.border-emerald-600, .border-emerald-700, .border-emerald-800 { border-color: rgb(var(--ngf-accent-rgb)); }
+.text-emerald-700, .text-emerald-800, .text-emerald-900, .text-emerald-950 { color: rgb(var(--ngf-accent-rgb)); }
 .bg-amber-50 { background-color: rgb(var(--a50)); } .bg-amber-100 { background-color: rgb(var(--a100)); }
 .text-amber-900, .text-amber-950 { color: rgb(var(--atext)); }
 .bg-red-50 { background-color: rgb(var(--r50)); } .bg-red-100 { background-color: rgb(var(--r100)); }
 .text-red-700, .text-red-800, .text-red-900 { color: rgb(var(--rtext)); }
 .ngf-ok { background-color: rgb(var(--ok-bg)); } .ngf-ok-text { color: rgb(var(--ok-text)); }
 
-/* Bouton principal : or brillant, texte noir. */
+/* Bouton principal : couleur choisie, texte lisible */
 .bg-emerald-700.text-white, .bg-emerald-800.text-white, .bg-emerald-900.text-white {
-  background-image: var(--foil); background-color: #E8C45A; color: var(--ink); box-shadow: 0 4px 16px rgba(184,134,11,.30);
+  background-color: rgb(var(--ngf-accent-rgb)); color: var(--ngf-on-accent); box-shadow: 0 4px 14px color-mix(in srgb, rgb(var(--ngf-accent-rgb)) 35%, transparent);
 }
-.bg-neutral-900 { box-shadow: inset 0 0 0 2px #E8C45A; }
+.bg-neutral-900 { background-color: rgb(var(--c-s900)); color: rgb(var(--bg)); }
 
-/* Cartes à cadre doré */
-.ngf-card { background: linear-gradient(rgb(var(--c-white)), rgb(var(--c-white))) padding-box, var(--foil) border-box !important; border: 2px solid transparent !important; border-radius: 1.5rem; }
+/* Cartes : surface blanche, filet fin, coins réglables */
+.ngf-card { background: rgb(var(--c-white)) !important; border: 1px solid rgba(150,115,40,.26) !important; border-radius: var(--ngf-r, 18px); box-shadow: 0 1px 2px rgba(60,40,10,.06), 0 8px 24px rgba(60,40,10,.06); }
 
-/* Bandeau kente et barre de marque */
-.ngf-kente { height: 8px; background: repeating-linear-gradient(90deg,#E8C45A 0 26px,#EF2B3A 26px 38px,#08080B 38px 42px,#2F6BFF 42px 56px,#E8C45A 56px 60px,#9333EA 60px 74px,#08080B 74px 78px); }
-.ngf-bar { position: relative; background: #0B0B10; color: #F5F3EE; isolation: isolate; }
-.ngf-bar::before { content: ""; position: absolute; inset: 0; background: var(--pattern); background-size: 40px; opacity: .22; z-index: -1; }
-.ngf-bar-in { display: flex; align-items: center; gap: 10px; max-width: 64rem; margin: 0 auto; padding: 6px 16px; }
-.ngf-word { font: 900 1.25rem/1 var(--font-display); background: var(--neon); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: .02em; }
-.ngf-sub { font-size: .72rem; line-height: 1.15; color: #B8B6C0; }
-.ngf-sub b { display: block; font: 800 .85rem/1.1 var(--font-display); color: #F5F3EE; }
+/* Barre de marque claire, filet d'or, bouton Apparence */
+.ngf-kente { height: 5px; background: repeating-linear-gradient(90deg, rgb(var(--ngf-accent-rgb)) 0 16px, #D9A93F 16px 22px, rgb(var(--c-s900)) 22px 26px, #D9A93F 26px 32px); opacity: .9; }
+.ngf-bar { position: relative; background: rgb(var(--c-white)); color: rgb(var(--c-s900)); border-bottom: 1px solid rgba(150,115,40,.26); }
+.ngf-bar-in { display: flex; align-items: center; gap: 10px; max-width: 64rem; margin: 0 auto; padding: 8px 16px; }
+.ngf-word { font: 700 1.3rem/1 var(--font-title); color: var(--gold-text); letter-spacing: .04em; }
+.ngf-sub { font-size: .72rem; line-height: 1.15; color: rgb(var(--c-s600)); flex: 1; }
+.ngf-sub b { display: block; font: 600 .9rem/1.1 var(--font-title); color: rgb(var(--c-s900)); }
+.ngf-app-btn { border: 1.5px solid rgba(150,115,40,.3); background: rgb(var(--c-s50)); color: rgb(var(--c-s900)); border-radius: 999px; min-height: 34px; padding: 0 12px; font: 600 .8rem var(--font-body); cursor: pointer; }
 .ngf-foot { text-align: center; padding: 18px 16px calc(96px + env(safe-area-inset-bottom)); color: rgb(var(--c-s600)); font-size: .8rem; }
 .ngf-foot .ngf-word { font-size: 1rem; }
 
 /* États vides : coin décoré du motif africain */
 .ngf-empty { position: relative; overflow: hidden; }
-.ngf-empty::after { content: ""; position: absolute; right: -26px; top: -26px; width: 150px; height: 150px; background: var(--pattern); opacity: var(--pattern-op); transform: rotate(12deg); pointer-events: none;
+.ngf-empty::after { content: ""; position: absolute; right: -26px; top: -26px; width: 150px; height: 150px; opacity: calc(var(--ngf-motif) * 3); transform: rotate(12deg); pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23B8862B' stroke-width='2'%3E%3Cpath d='M32 6 58 32 32 58 6 32Z'/%3E%3Cpath d='M32 18 46 32 32 46 18 32Z'/%3E%3C/g%3E%3C/svg%3E");
   -webkit-mask-image: radial-gradient(circle at 70% 30%, #000 30%, transparent 72%); mask-image: radial-gradient(circle at 70% 30%, #000 30%, transparent 72%); }
 .ngf-empty > * { position: relative; }
+
+/* Panneau « Apparence » */
+.ngf-ap-scrim { position: fixed; inset: 0; background: rgba(10, 10, 20, .45); z-index: 9998; }
+.ngf-ap { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9999; max-height: 88vh; overflow: auto; background: var(--surface); color: var(--text);
+  border-radius: 24px 24px 0 0; padding: 18px 18px 28px; box-shadow: 0 -10px 40px rgba(0,0,0,.25); max-width: 560px; margin: 0 auto; }
+.ngf-ap h2 { margin: 0 0 4px; font-size: 1.3rem; } .ngf-ap h3 { margin: 18px 0 8px; font-size: .95rem; font-family: var(--font-body); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.ngf-ap .row { display: flex; flex-wrap: wrap; gap: 8px; }
+.ngf-ap .opt { min-height: 42px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface-2); color: var(--text); cursor: pointer; font: inherit; }
+.ngf-ap .opt[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.ngf-ap .sw { width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--surface); box-shadow: 0 0 0 1.5px var(--line); cursor: pointer; padding: 0; }
+.ngf-ap .sw[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--text); }
+.ngf-ap input[type=color] { width: 48px; height: 40px; border: 0; background: none; padding: 0; }
+.ngf-ap input[type=range] { width: 100%; accent-color: var(--accent); }
+.ngf-ap .preset { flex: 1 1 140px; text-align: left; padding: 10px 12px; border-radius: var(--radius-sm); border: 1.5px solid var(--line); background: var(--bg); color: var(--text); cursor: pointer; font: inherit; }
+.ngf-ap .preset[aria-pressed="true"] { border-color: var(--accent); }
+.ngf-ap .preset i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; vertical-align: -2px; }
+.ngf-ap .foot { display: flex; gap: 10px; margin-top: 20px; }
