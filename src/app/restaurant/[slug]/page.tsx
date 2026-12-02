@@ -1,4 +1,5 @@
 "use client";
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -10,7 +11,8 @@ import Skeleton from "@/components/ui/Skeleton";
 import { getSupabase } from "@/lib/supabase/client";
 import { readCache, writeCache } from "@/lib/cache";
 import { addToCart, cartCount, cartTotal, useCarts } from "@/lib/cart/cart";
-import { directionsUrl, formatFcfa, isOpenNow, readableText } from "@/lib/format";
+import { formatFcfa, isOpenNow, readableText } from "@/lib/format";
+const RouteMap = dynamic(() => import("@/components/carte/RouteMap"), { ssr: false });
 import type { Category, MenuItem, Restaurant } from "@/lib/types";
 
 type Data = { restaurant: Restaurant; categories: Category[]; items: MenuItem[] };
@@ -20,6 +22,7 @@ export default function FicheRestaurant() {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [offline, setOffline] = useState(false);
+  const [showRoute, setShowRoute] = useState(false);
   const carts = useCarts();
   const cacheKey = `resto:menu:${slug}`;
 
@@ -113,12 +116,22 @@ export default function FicheRestaurant() {
         {offline && <p role="status" className="mt-3 rounded-xl bg-amber-50 p-3 text-sm">Pas de connexion : voici le dernier menu enregistré.<button type="button" onClick={load} className="ml-2 font-semibold underline">Réessayer</button></p>}
 
         <div className="mt-3 flex flex-wrap gap-2">
-          {r.latitude != null && r.longitude != null && <a href={directionsUrl(r.latitude, r.longitude)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-xl bg-[var(--r-brand)] px-4 text-sm font-semibold text-[var(--r-brand-ink)]">Y aller</a>}
+          {r.latitude != null && r.longitude != null && (
+            <button type="button" onClick={() => setShowRoute((v) => !v)} className="inline-flex min-h-11 items-center rounded-xl bg-[var(--r-brand)] px-4 text-sm font-semibold text-[var(--r-brand-ink)]">
+              {showRoute ? "Masquer l'itinéraire" : "Y aller"}
+            </button>
+          )}
           <Link href={`/r/${r.slug}`} className="inline-flex min-h-11 items-center rounded-xl border border-[var(--r-line)] bg-white px-4 text-sm font-medium">Voir le site</Link>
           {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-xl border border-[var(--r-line)] bg-white px-4 text-sm font-medium">WhatsApp</a>}
           <FavoriteButton restaurantId={r.id} />
           <HelpButton topic="client-commander" />
         </div>
+
+        {showRoute && r.latitude != null && r.longitude != null && (
+          <div className="mt-4 mb-2">
+            <RouteMap destination={{ lat: Number(r.latitude), lng: Number(r.longitude) }} destLabel={r.name} />
+          </div>
+        )}
 
         <HelpBubble id="client-menu" title="Compose ton panier">Appuie sur « Ajouter » à côté d&apos;un plat. Ton panier est gardé même sans connexion.</HelpBubble>
 

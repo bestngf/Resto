@@ -1,4 +1,5 @@
 "use client";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -6,7 +7,8 @@ import { getSupabase } from "@/lib/supabase/client";
 import { humanError } from "@/lib/errors";
 import { formatFcfa } from "@/lib/format";
 import { isAudioReady, playRing, startService, stopService } from "@/lib/orders/alert";
-import { distanceKm, prettyKm, routeLink, type Pt } from "@/lib/livreur/geo";
+import { distanceKm, prettyKm, type Pt } from "@/lib/livreur/geo";
+const RouteMap = dynamic(() => import("@/components/carte/RouteMap"), { ssr: false });
 
 type Row = {
   id: string; restaurant_id: string; status: "prete" | "en_route" | "livree"; total: number; payment_method: string; payment_status: string; courier_id: string | null;
@@ -25,6 +27,7 @@ export default function Livreur() {
   const [rows, setRows] = useState<Row[]>([]);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState("");
+  const [routePanel, setRoutePanel] = useState<null | { lat: number; lng: number; label: string }>(null);
   const [onDuty, setOnDuty] = useState(false);
   const [pos, setPos] = useState<Pt | null>(null);
   const [notif, setNotif] = useState<"non" | "oui" | "refuse">("non");
@@ -85,8 +88,12 @@ export default function Livreur() {
   if (isCourier === false) return (
     <main className="mx-auto max-w-xl p-4"><h1 className="text-2xl font-bold">Espace livreur</h1>
       <p className="mt-3 rounded-xl bg-amber-50 p-3">Ton compte n&apos;est pas livreur d&apos;un restaurant. Demande au gérant de t&apos;envoyer son lien d&apos;invitation, puis ouvre-le.</p>
-      <Link href="/rejoindre" className="mt-3 inline-flex min-h-12 items-center rounded-xl bg-neutral-900 px-5 font-semibold text-white">Rejoindre une équipe</Link></main>);
-  if (isCourier === null) return <main className="mx-auto max-w-xl p-4"><p aria-busy="true">{err || "Chargement…"}</p></main>;
+      <Link href="/rejoindre" className="mt-3 inline-flex min-h-12 items-center rounded-xl bg-neutral-900 px-5 font-semibold text-white">Rejoindre une équipe</Link>
+    </main>
+  );
+  if (isCourier === null) return (
+    <main className="mx-auto max-w-xl p-4"><p aria-busy="true">{err || "Chargement…"}</p></main>
+  );
 
   const toTake = rows.filter((r) => r.status === "prete" && !r.courier_id);
   const mine = rows.filter((r) => r.status === "en_route" && r.courier_id === uid);
@@ -113,8 +120,12 @@ export default function Livreur() {
         <h2 className="font-bold">En cours ({mine.length})</h2>
         {mine.length === 0 && <p className="text-sm text-neutral-600">Aucune livraison en cours.</p>}
         {mine.map((r) => {
-          const toResto = routeLink({ lat: r.restaurant?.latitude ?? null, lng: r.restaurant?.longitude ?? null, text: r.restaurant?.address ?? r.restaurant?.name });
-          const toClient = routeLink({ lat: r.delivery_lat, lng: r.delivery_lng, text: [r.delivery_landmark, r.delivery_address].filter(Boolean).join(", ") });
+          const restoPt = r.restaurant?.latitude != null && r.restaurant?.longitude != null
+            ? { lat: Number(r.restaurant.latitude), lng: Number(r.restaurant.longitude), label: r.restaurant?.name ?? "Restaurant" }
+            : null;
+          const clientPt = r.delivery_lat != null && r.delivery_lng != null
+            ? { lat: Number(r.delivery_lat), lng: Number(r.delivery_lng), label: r.contact_name ?? "Client" }
+            : null;
           const cashDue = r.payment_method === "especes" && r.payment_status !== "paye";
           return (
             <article key={r.id} className="space-y-2 rounded-2xl border-2 border-neutral-900 p-3">
@@ -122,8 +133,8 @@ export default function Livreur() {
               <p className="text-sm">📍 {[r.delivery_landmark, r.delivery_address].filter(Boolean).join(" · ") || "Position GPS du client"}{dist(r.delivery_lat, r.delivery_lng) && ` · à ${dist(r.delivery_lat, r.delivery_lng)} à vol d'oiseau`}</p>
               {r.note && <p className="text-sm text-neutral-600">Note : {r.note}</p>}
               <div className="grid grid-cols-2 gap-2">
-                {toResto && <a href={toResto} target="_blank" rel="noopener noreferrer" className={`${btn} border border-neutral-300 py-3 text-center text-sm`}>Itinéraire restaurant</a>}
-                {toClient && <a href={toClient} target="_blank" rel="noopener noreferrer" className={`${btn} bg-neutral-900 py-3 text-center text-sm text-white`}>Itinéraire client</a>}
+                {restoPt && <button type="button" onClick={() => setRoutePanel(restoPt)} className={`${btn} border border-neutral-300 py-3 text-center text-sm`}>1. Itinéraire restaurant</button>}
+                {clientPt && <button type="button" onClick={() => setRoutePanel(clientPt)} className={`${btn} bg-neutral-900 py-3 text-center text-sm text-white`}>2. Itinéraire client</button>}
                 {r.contact_phone && <a href={`tel:${tel(r.contact_phone)}`} className={`${btn} border border-neutral-300 py-3 text-center text-sm`}>Appeler le client</a>}
                 {r.contact_phone && <a href={wa(r.contact_phone)} target="_blank" rel="noopener noreferrer" className={`${btn} border border-neutral-300 py-3 text-center text-sm`}>WhatsApp</a>}
               </div>
@@ -152,6 +163,15 @@ export default function Livreur() {
       {done.length > 0 && (
         <section aria-label="Livrées aujourd'hui" className="space-y-1"><h2 className="font-bold">Livrées aujourd&apos;hui ({done.length})</h2>
           <ul className="divide-y divide-neutral-100 rounded-xl border border-neutral-200 text-sm">{done.map((r) => <li key={r.id} className="flex justify-between p-3"><span>{r.contact_name ?? "Client"}</span><span>{formatFcfa(r.total)}</span></li>)}</ul></section>
+      )}
+    {routePanel && (
+        <div className="fixed inset-x-0 bottom-0 z-40 max-h-[85dvh] overflow-auto rounded-t-2xl border-t border-neutral-200 bg-white p-3 shadow-xl">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <p className="font-semibold">Itinéraire · {routePanel.label}</p>
+            <button type="button" className="min-h-11 px-3 text-sm font-semibold underline" onClick={() => setRoutePanel(null)}>Fermer</button>
+          </div>
+          <RouteMap destination={{ lat: routePanel.lat, lng: routePanel.lng }} destLabel={routePanel.label} origin={pos} height="40dvh" />
+        </div>
       )}
     </main>
   );
